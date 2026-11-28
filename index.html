@@ -2,25 +2,85 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>عيد ميلاد سعيد 🎂🔥</title>
   <style>
     @import url('https://googleapis.com');
+
+    * { box-sizing: border-box; }
+
     body {
-      margin: 0; background: radial-gradient(circle at center, #1a0b12 0%, #050505 100%);
-      color: #fff; font-family: 'Cairo', sans-serif; overflow: hidden;
-      height: 100vh; display: flex; justify-content: center; align-items: center; user-select: none;
+      margin: 0;
+      background: radial-gradient(circle at center, #1a0b12 0%, #050505 100%);
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      overflow: hidden;
+      height: 100dvh; /* يتكيف مع شريط متصفح الجوال تلقائياً */
+      width: 100vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
     }
+
     canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
-    #countdown-screen { text-align: center; z-index: 2; padding: 20px; }
-    #countdown-screen h1 { font-size: 2rem; color: #ff4d6d; text-shadow: 0 0 15px rgba(255,77,109,0.5); margin-bottom: 30px; }
-    .timer-box { display: flex; gap: 15px; justify-content: center; direction: ltr; }
-    .time-unit { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,77,109,0.3); border-radius: 15px; padding: 15px 20px; min-width: 70px; }
-    .time-unit span { display: block; font-size: 2.2rem; font-weight: 800; }
-    .time-unit small { color: #ff8fa3; font-size: 0.9rem; }
-    #celebration-screen { display: none; flex-direction: column; align-items: center; z-index: 2; text-align: center; }
-    .bday-title { font-size: 2.5rem; color: #ffccd5; text-shadow: 0 0 20px #ff4d6d; margin-bottom: 40px; animation: pulse 1.5s infinite; }
-    .cake { position: relative; width: 220px; height: 140px; margin-top: 30px; }
+
+    /* تنسيق شاشة العد التنازلي لجميع الشاشات */
+    #countdown-screen { text-align: center; z-index: 2; padding: 15px; width: 100%; max-width: 600px; }
+    #countdown-screen h1 {
+      font-size: clamp(1.3rem, 5vw, 2.2rem); /* يكبر ويصغر حسب عرض الشاشة */
+      color: #ff4d6d;
+      text-shadow: 0 0 15px rgba(255,77,109,0.5);
+      margin-bottom: 25px;
+    }
+
+    .timer-box {
+      display: flex;
+      gap: clamp(8px, 2.5vw, 15px);
+      justify-content: center;
+      direction: ltr;
+      padding: 0 10px;
+    }
+
+    .time-unit {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,77,109,0.3);
+      border-radius: 15px;
+      padding: clamp(10px, 3vw, 18px) clamp(8px, 2.5vw, 20px);
+      flex: 1;
+      max-width: 110px;
+    }
+
+    .time-unit span { display: block; font-size: clamp(1.5rem, 6vw, 2.4rem); font-weight: 800; }
+    .time-unit small { color: #ff8fa3; font-size: clamp(0.75rem, 2.5vw, 0.95rem); }
+
+    /* تنسيق شاشة الاحتفال والكيكة */
+    #celebration-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      text-align: center;
+      width: 100%;
+      padding: 15px;
+    }
+
+    .bday-title {
+      font-size: clamp(1.6rem, 6vw, 2.6rem);
+      color: #ffccd5;
+      text-shadow: 0 0 20px #ff4d6d;
+      margin-bottom: 30px;
+      animation: pulse 1.5s infinite;
+    }
+
+    /* تصغير الكيكة تلقائياً في الشاشات الصغيرة */
+    .cake-wrapper {
+      transform: scale(clamp(0.75, 22vw / 100, 1.1));
+      margin: 15px 0;
+    }
+
+    .cake { position: relative; width: 220px; height: 140px; margin: 0 auto; }
     .plate { width: 260px; height: 15px; background: #eee; border-radius: 10px; position: absolute; bottom: -10px; left: -20px; }
     .layer-bottom { width: 220px; height: 65px; background: #592e2e; border-radius: 10px 10px 0 0; position: absolute; bottom: 5px; }
     .layer-top { width: 180px; height: 55px; background: #803d3b; border-radius: 10px 10px 0 0; position: absolute; bottom: 70px; left: 20px; }
@@ -29,14 +89,53 @@
     .candle { width: 12px; height: 45px; background: repeating-linear-gradient(45deg, #fff, #fff 5px, #ff4d6d 5px, #ff4d6d 10px); border-radius: 4px; position: relative; }
     .flame { width: 14px; height: 22px; background: radial-gradient(circle, #fff 20%, #ffbe0b 60%, #fb5607 100%); border-radius: 50% 50% 20% 20%; position: absolute; top: -24px; left: -1px; box-shadow: 0 0 15px #ffbe0b; animation: flicker 0.3s infinite alternate; transition: 0.5s; }
     .flame.out { opacity: 0; transform: scale(0); }
-    #blow-btn { margin-top: 45px; padding: 15px 45px; font-size: 1.4rem; font-family: 'Cairo', sans-serif; font-weight: 800; color: #fff; background: linear-gradient(45deg, #ff0055, #ff4d6d); border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 0 25px rgba(255,0,85,0.6); }
-    #wish-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
-    .wish-card { background: #1f1216; border: 2px solid #ff4d6d; border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 0 40px rgba(255,77,109,0.4); }
-    .hutao-img { width: 150px; height: 150px; object-fit: contain; margin-top: -85px; }
-    .speech-bubble { background: #ff4d6d; color: #fff; padding: 10px 18px; border-radius: 15px; font-weight: 800; font-size: 1.2rem; margin: 10px 0 20px; display: inline-block; }
-    #wish-input { width: 100%; height: 100px; background: #12090c; border: 1px solid #ff8fa3; border-radius: 12px; color: #fff; padding: 12px; font-family: 'Cairo', sans-serif; font-size: 1rem; box-sizing: border-box; resize: none; margin-bottom: 15px; }
-    #save-wish-btn { background: #ffbe0b; color: #1a0b12; border: none; padding: 10px 30px; border-radius: 25px; font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 1.1rem; cursor: pointer; }
-    #test-btn { position: fixed; bottom: 15px; left: 15px; background: #ff4d6d; color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-family: 'Cairo', sans-serif; font-weight: bold; cursor: pointer; z-index: 20; }
+
+    #blow-btn {
+      margin-top: 35px;
+      padding: clamp(12px, 3vw, 15px) clamp(30px, 8vw, 45px);
+      font-size: clamp(1.1rem, 4vw, 1.4rem);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(45deg, #ff0055, #ff4d6d);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(255,0,85,0.6);
+    }
+
+    /* صندوق الأمنية متجاوب مع الجوال */
+    #wish-modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85);
+      z-index: 10;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .wish-card {
+      background: #1f1216;
+      border: 2px solid #ff4d6d;
+      border-radius: 20px;
+      padding: 20px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(255,77,109,0.4);
+      margin-top: 40px;
+    }
+
+    .hutao-img { width: clamp(110px, 30vw, 150px); height: clamp(110px, 30vw, 150px); object-fit: contain; margin-top: -80px; }
+    .speech-bubble { background: #ff4d6d; color: #fff; padding: 8px 16px; border-radius: 15px; font-weight: 800; font-size: clamp(1rem, 4vw, 1.2rem); margin: 8px 0 15px; display: inline-block; }
+    #wish-input { width: 100%; height: 90px; background: #12090c; border: 1px solid #ff8fa3; border-radius: 12px; color: #fff; padding: 12px; font-family: 'Cairo', sans-serif; font-size: 1rem; resize: none; margin-bottom: 15px; }
+    #save-wish-btn { background: #ffbe0b; color: #1a0b12; border: none; padding: 10px 25px; border-radius: 25px; font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 1rem; cursor: pointer; width: 100%; }
+
+    #test-btn { position: fixed; bottom: 15px; left: 15px; background: #ff4d6d; color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-family: 'Cairo', sans-serif; font-size: 0.85rem; font-weight: bold; cursor: pointer; z-index: 20; }
+
     @keyframes flicker { 0% { transform: scale(1) rotate(-2deg); } 100% { transform: scale(1.1) rotate(2deg); } }
     @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
   </style>
@@ -56,16 +155,18 @@
 
   <div id="celebration-screen">
     <div class="bday-title">كل عام وأنت بألف خير! 🎉🔥</div>
-    <div class="cake">
-      <div class="candles">
-        <div class="candle"><div class="flame"></div></div>
-        <div class="candle"><div class="flame"></div></div>
-        <div class="candle"><div class="flame"></div></div>
+    <div class="cake-wrapper">
+      <div class="cake">
+        <div class="candles">
+          <div class="candle"><div class="flame"></div></div>
+          <div class="candle"><div class="flame"></div></div>
+          <div class="candle"><div class="flame"></div></div>
+        </div>
+        <div class="icing"></div>
+        <div class="layer-top"></div>
+        <div class="layer-bottom"></div>
+        <div class="plate"></div>
       </div>
-      <div class="icing"></div>
-      <div class="layer-top"></div>
-      <div class="layer-bottom"></div>
-      <div class="plate"></div>
     </div>
     <button id="blow-btn">انفخ الشموع 🌬️🕯️</button>
   </div>
