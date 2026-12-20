@@ -46,11 +46,11 @@ if (testBtn) {
   testBtn.addEventListener('click', startCelebration);
 }
 
-// --- 3. نفخ الشموع (يعمل لعدد لا نهائي من المرات) ---
-if (blowBtn) {
-  blowBtn.addEventListener('click', () => {
+// --- 3. نفخ الشموع (يعمل لعدد لا نهائي من المرات بدون أخطاء) ---
+document.addEventListener('click', (e) => {
+  if (e.target && e.target.id === 'blow-btn') {
     document.querySelectorAll('.flame').forEach(f => f.classList.add('out'));
-    blowBtn.innerText = "اكتب أمنية جديدة 🌠✨";
+    e.target.innerText = "اكتب أمنية جديدة 🌠✨";
 
     if (bdayAudio && bdayAudio.paused) {
       bdayAudio.play().catch(() => {});
@@ -58,9 +58,9 @@ if (blowBtn) {
 
     setTimeout(() => {
       if (wishModal) wishModal.style.display = 'flex';
-    }, 600);
-  });
-}
+    }, 500);
+  }
+});
 
 // --- 4. نظام الشهاب وإرسال أمنيات متعددة لإيميلك ---
 let shootingStars = [];
@@ -134,14 +134,13 @@ if (saveWishBtn) {
       });
     } catch (e) {}
 
-    // إعادة تجهيز الصندوق وإشعال الشموع من جديد لأمنية أخرى
     wishInput.value = "";
     saveWishBtn.innerText = "أطلق الأمنية للسماء ✨";
     saveWishBtn.disabled = false;
     wishModal.style.display = 'none';
 
     document.querySelectorAll('.flame').forEach(f => f.classList.remove('out'));
-    blowBtn.innerText = "انفخ الشموع مرة أخرى 🌬️🕯️";
+    if (blowBtn) blowBtn.innerText = "انفخ الشموع مرة أخرى 🌬️🕯️";
 
     document.querySelector('.bday-title').innerText = "🌠 أُطلقت أمنيتك إلى السماء! ✨";
     shootingStars.push(new ShootingStar());
