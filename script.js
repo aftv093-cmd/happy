@@ -9,6 +9,7 @@ const bdayAudio = document.getElementById('bdayAudio');
 
 let isCelebrating = false;
 
+// --- 1. نظام العد التنازلي التلقائي ليوم 21 / 12 ---
 function updateCountdown() {
   const now = new Date();
   const year = now.getFullYear();
@@ -31,6 +32,7 @@ function updateCountdown() {
 setInterval(updateCountdown, 1000);
 updateCountdown();
 
+// --- 2. بدء الاحتفال ---
 function startCelebration() {
   isCelebrating = true;
   if (countdownScreen) countdownScreen.style.display = 'none';
@@ -44,17 +46,23 @@ if (testBtn) {
   testBtn.addEventListener('click', startCelebration);
 }
 
+// --- 3. نفخ الشموع (يعمل لعدد لا نهائي من المرات) ---
 if (blowBtn) {
   blowBtn.addEventListener('click', () => {
     document.querySelectorAll('.flame').forEach(f => f.classList.add('out'));
-    blowBtn.style.display = 'none';
-    if (bdayAudio) bdayAudio.play().catch(() => {});
+    blowBtn.innerText = "اكتب أمنية جديدة 🌠✨";
+
+    if (bdayAudio && bdayAudio.paused) {
+      bdayAudio.play().catch(() => {});
+    }
+
     setTimeout(() => {
       if (wishModal) wishModal.style.display = 'flex';
-    }, 1000);
+    }, 600);
   });
 }
 
+// --- 4. نظام الشهاب وإرسال أمنيات متعددة لإيميلك ---
 let shootingStars = [];
 
 class ShootingStar {
@@ -101,7 +109,8 @@ class ShootingStar {
 
 if (saveWishBtn) {
   saveWishBtn.addEventListener('click', async () => {
-    const wishText = document.getElementById('wish-input').value.trim();
+    const wishInput = document.getElementById('wish-input');
+    const wishText = wishInput.value.trim();
     if (!wishText) {
       alert("اكتب أمنيتك أولاً! 🔥👻");
       return;
@@ -111,8 +120,7 @@ if (saveWishBtn) {
     saveWishBtn.disabled = true;
 
     try {
-           await fetch("https://formspree.io/f/xpprypdq", {
-
+      await fetch("https://formspree.io" + "/f/xpprypdq", {
         method: "POST",
         keepalive: true,
         headers: {
@@ -126,12 +134,21 @@ if (saveWishBtn) {
       });
     } catch (e) {}
 
+    // إعادة تجهيز الصندوق وإشعال الشموع من جديد لأمنية أخرى
+    wishInput.value = "";
+    saveWishBtn.innerText = "أطلق الأمنية للسماء ✨";
+    saveWishBtn.disabled = false;
     wishModal.style.display = 'none';
+
+    document.querySelectorAll('.flame').forEach(f => f.classList.remove('out'));
+    blowBtn.innerText = "انفخ الشموع مرة أخرى 🌬️🕯️";
+
     document.querySelector('.bday-title').innerText = "🌠 أُطلقت أمنيتك إلى السماء! ✨";
     shootingStars.push(new ShootingStar());
   });
 }
 
+// --- 5. محرك الرسم والمفرقعات ---
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 canvas.width = window.innerWidth;
