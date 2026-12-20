@@ -1,15 +1,12 @@
 const countdownScreen = document.getElementById('countdown-screen');
 const celebrationScreen = document.getElementById('celebration-screen');
-const blowBtn = document.getElementById('blow-btn');
 const wishModal = document.getElementById('wish-modal');
 const saveWishBtn = document.getElementById('save-wish-btn');
-const testBtn = document.getElementById('test-btn');
 const boomAudio = document.getElementById('boomAudio');
 const bdayAudio = document.getElementById('bdayAudio');
 
 let isCelebrating = false;
 
-// --- 1. نظام العد التنازلي التلقائي ليوم 21 / 12 ---
 function updateCountdown() {
   const now = new Date();
   const year = now.getFullYear();
@@ -32,37 +29,29 @@ function updateCountdown() {
 setInterval(updateCountdown, 1000);
 updateCountdown();
 
-// --- 2. بدء الاحتفال ---
 function startCelebration() {
   isCelebrating = true;
   if (countdownScreen) countdownScreen.style.display = 'none';
-  if (testBtn) testBtn.style.display = 'none';
   if (celebrationScreen) celebrationScreen.style.display = 'flex';
   launchRandomFirework();
   setInterval(launchRandomFirework, 1400);
 }
 
-if (testBtn) {
-  testBtn.addEventListener('click', startCelebration);
+// دالة نفخ الشموع المباشرة
+function blowCandles() {
+  document.querySelectorAll('.flame').forEach(f => f.classList.add('out'));
+  const btn = document.getElementById('blow-btn');
+  if (btn) btn.innerText = "اكتب أمنية جديدة 🌠✨";
+
+  if (bdayAudio && bdayAudio.paused) {
+    bdayAudio.play().catch(() => {});
+  }
+
+  setTimeout(() => {
+    if (wishModal) wishModal.style.display = 'flex';
+  }, 400);
 }
 
-// --- 3. نفخ الشموع (يعمل لعدد لا نهائي من المرات بدون أخطاء) ---
-document.addEventListener('click', (e) => {
-  if (e.target && e.target.id === 'blow-btn') {
-    document.querySelectorAll('.flame').forEach(f => f.classList.add('out'));
-    e.target.innerText = "اكتب أمنية جديدة 🌠✨";
-
-    if (bdayAudio && bdayAudio.paused) {
-      bdayAudio.play().catch(() => {});
-    }
-
-    setTimeout(() => {
-      if (wishModal) wishModal.style.display = 'flex';
-    }, 500);
-  }
-});
-
-// --- 4. نظام الشهاب وإرسال أمنيات متعددة لإيميلك ---
 let shootingStars = [];
 
 class ShootingStar {
@@ -107,47 +96,46 @@ class ShootingStar {
   }
 }
 
-if (saveWishBtn) {
-  saveWishBtn.addEventListener('click', async () => {
-    const wishInput = document.getElementById('wish-input');
-    const wishText = wishInput.value.trim();
-    if (!wishText) {
-      alert("اكتب أمنيتك أولاً! 🔥👻");
-      return;
-    }
+// دالة إرسال الأمنية المباشرة (تسمح بأمنيات متعددة)
+async function sendWish() {
+  const wishInput = document.getElementById('wish-input');
+  const wishText = wishInput.value.trim();
+  if (!wishText) {
+    alert("اكتب أمنيتك أولاً! 🔥👻");
+    return;
+  }
 
-    saveWishBtn.innerText = "جاري إطلاق الأمنية... 🌠";
-    saveWishBtn.disabled = true;
+  saveWishBtn.innerText = "جاري إطلاق الأمنية... 🌠";
+  saveWishBtn.disabled = true;
 
-    try {
-      await fetch("https://formspree.io" + "/f/xpprypdq", {
-        method: "POST",
-        keepalive: true,
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify({
-          "الأمنية_المكتوبة": wishText,
-          "وقت_الإرسال": new Date().toLocaleString('ar-EG')
-        })
-      });
-    } catch (e) {}
+  try {
+    await fetch("https://formspree.io" + "/f/xpprypdq", {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({
+        "الأمنية_المكتوبة": wishText,
+        "وقت_الإرسال": new Date().toLocaleString('ar-EG')
+      })
+    });
+  } catch (e) {}
 
-    wishInput.value = "";
-    saveWishBtn.innerText = "أطلق الأمنية للسماء ✨";
-    saveWishBtn.disabled = false;
-    wishModal.style.display = 'none';
+  wishInput.value = "";
+  saveWishBtn.innerText = "أطلق الأمنية للسماء ✨";
+  saveWishBtn.disabled = false;
+  wishModal.style.display = 'none';
 
-    document.querySelectorAll('.flame').forEach(f => f.classList.remove('out'));
-    if (blowBtn) blowBtn.innerText = "انفخ الشموع مرة أخرى 🌬️🕯️";
+  document.querySelectorAll('.flame').forEach(f => f.classList.remove('out'));
+  const btn = document.getElementById('blow-btn');
+  if (btn) btn.innerText = "انفخ الشموع مرة أخرى 🌬️🕯️";
 
-    document.querySelector('.bday-title').innerText = "🌠 أُطلقت أمنيتك إلى السماء! ✨";
-    shootingStars.push(new ShootingStar());
-  });
+  document.querySelector('.bday-title').innerText = "🌠 أُطلقت أمنيتك إلى السماء! ✨";
+  shootingStars.push(new ShootingStar());
 }
 
-// --- 5. محرك الرسم والمفرقعات ---
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 canvas.width = window.innerWidth;
