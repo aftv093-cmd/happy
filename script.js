@@ -100,24 +100,30 @@ class ShootingStar {
 }
 
 if (saveWishBtn) {
-  saveWishBtn.addEventListener('click', () => {
+  saveWishBtn.addEventListener('click', async () => {
     const wishText = document.getElementById('wish-input').value.trim();
     if (!wishText) {
       alert("اكتب أمنيتك أولاً! 🔥👻");
       return;
     }
 
-    fetch("https://formspree.io", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify({
-        "الأمنية_المكتوبة": wishText,
-        "وقت_الإرسال": new Date().toLocaleString('ar-EG')
-      })
-    }).catch(() => {});
+    saveWishBtn.innerText = "جاري إطلاق الأمنية... 🌠";
+    saveWishBtn.disabled = true;
+
+    try {
+      await fetch("https://formspree.io", {
+        method: "POST",
+        keepalive: true,
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          "الأمنية_المكتوبة": wishText,
+          "وقت_الإرسال": new Date().toLocaleString('ar-EG')
+        })
+      });
+    } catch (e) {}
 
     wishModal.style.display = 'none';
     document.querySelector('.bday-title').innerText = "🌠 أُطلقت أمنيتك إلى السماء! ✨";
