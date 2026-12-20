@@ -111,7 +111,8 @@ if (saveWishBtn) {
     saveWishBtn.disabled = true;
 
     try {
-      await fetch("https://formspree.io", {
+           await fetch("https://formspree.io", {
+
         method: "POST",
         keepalive: true,
         headers: {
