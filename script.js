@@ -9,12 +9,10 @@ const bdayAudio = document.getElementById('bdayAudio');
 
 let isCelebrating = false;
 
-// --- 1. نظام العد التنازلي التلقائي ليوم 21 / 12 ---
 function updateCountdown() {
   const now = new Date();
   const year = now.getFullYear();
 
-  // إذا حان يوم 21 ديسمبر يبدأ الاحتفال فوراً
   if (now.getMonth() === 11 && now.getDate() === 21) {
     if (!isCelebrating) startCelebration();
     return;
@@ -33,12 +31,11 @@ function updateCountdown() {
 setInterval(updateCountdown, 1000);
 updateCountdown();
 
-// --- 2. بدء الاحتفال ---
 function startCelebration() {
   isCelebrating = true;
-  countdownScreen.style.display = 'none';
+  if (countdownScreen) countdownScreen.style.display = 'none';
   if (testBtn) testBtn.style.display = 'none';
-  celebrationScreen.style.display = 'flex';
+  if (celebrationScreen) celebrationScreen.style.display = 'flex';
   launchRandomFirework();
   setInterval(launchRandomFirework, 1400);
 }
@@ -47,17 +44,17 @@ if (testBtn) {
   testBtn.addEventListener('click', startCelebration);
 }
 
-// --- 3. نفخ الشموع وتشغيل الأغنية ---
-blowBtn.addEventListener('click', () => {
-  document.querySelectorAll('.flame').forEach(f => f.classList.add('out'));
-  blowBtn.style.display = 'none';
-  if (bdayAudio) bdayAudio.play().catch(() => {});
-  setTimeout(() => {
-    wishModal.style.display = 'flex';
-  }, 1000);
-});
+if (blowBtn) {
+  blowBtn.addEventListener('click', () => {
+    document.querySelectorAll('.flame').forEach(f => f.classList.add('out'));
+    blowBtn.style.display = 'none';
+    if (bdayAudio) bdayAudio.play().catch(() => {});
+    setTimeout(() => {
+      if (wishModal) wishModal.style.display = 'flex';
+    }, 1000);
+  });
+}
 
-// --- 4. نظام الشهاب الذهبي وإرسال الأمنية لإيميلك ---
 let shootingStars = [];
 
 class ShootingStar {
@@ -102,33 +99,32 @@ class ShootingStar {
   }
 }
 
-saveWishBtn.addEventListener('click', () => {
-  const wishText = document.getElementById('wish-input').value.trim();
-  if (!wishText) {
-    alert("اكتب أمنيتك أولاً! 🔥👻");
-    return;
-  }
+if (saveWishBtn) {
+  saveWishBtn.addEventListener('click', () => {
+    const wishText = document.getElementById('wish-input').value.trim();
+    if (!wishText) {
+      alert("اكتب أمنيتك أولاً! 🔥👻");
+      return;
+    }
 
-  // إرسال الأمنية إلى بريدك الإلكتروني بصمت
-  fetch("https://formspree.io/f/xpprypdq", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Accept": "application/json"
-    },
-    body: JSON.stringify({
-      "الأمنية_المكتوبة": wishText,
-      "وقت_الإرسال": new Date().toLocaleString('ar-EG')
-    })
-  }).catch(() => {});
+    fetch("https://formspree.io", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({
+        "الأمنية_المكتوبة": wishText,
+        "وقت_الإرسال": new Date().toLocaleString('ar-EG')
+      })
+    }).catch(() => {});
 
-  // إخفاء الصندوق وإطلاق الشهاب في السماء
-  wishModal.style.display = 'none';
-  document.querySelector('.bday-title').innerText = "🌠 أُطلقت أمنيتك إلى السماء! ✨";
-  shootingStars.push(new ShootingStar());
-});
+    wishModal.style.display = 'none';
+    document.querySelector('.bday-title').innerText = "🌠 أُطلقت أمنيتك إلى السماء! ✨";
+    shootingStars.push(new ShootingStar());
+  });
+}
 
-// --- 5. محرك الرسم والمفرقعات ---
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 canvas.width = window.innerWidth;
