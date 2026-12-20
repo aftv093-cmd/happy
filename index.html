@@ -15,7 +15,7 @@
       color: #fff;
       font-family: 'Cairo', sans-serif;
       overflow: hidden;
-      height: 100dvh; /* يتكيف مع شريط متصفح الجوال تلقائياً */
+      height: 100dvh;
       width: 100vw;
       display: flex;
       justify-content: center;
@@ -25,10 +25,9 @@
 
     canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 
-    /* تنسيق شاشة العد التنازلي لجميع الشاشات */
     #countdown-screen { text-align: center; z-index: 2; padding: 15px; width: 100%; max-width: 600px; }
     #countdown-screen h1 {
-      font-size: clamp(1.3rem, 5vw, 2.2rem); /* يكبر ويصغر حسب عرض الشاشة */
+      font-size: clamp(1.3rem, 5vw, 2.2rem);
       color: #ff4d6d;
       text-shadow: 0 0 15px rgba(255,77,109,0.5);
       margin-bottom: 25px;
@@ -54,16 +53,16 @@
     .time-unit span { display: block; font-size: clamp(1.5rem, 6vw, 2.4rem); font-weight: 800; }
     .time-unit small { color: #ff8fa3; font-size: clamp(0.75rem, 2.5vw, 0.95rem); }
 
-    /* تنسيق شاشة الاحتفال والكيكة */
     #celebration-screen {
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      z-index: 2;
+      z-index: 10;
       text-align: center;
       width: 100%;
       padding: 15px;
+      position: relative;
     }
 
     .bday-title {
@@ -74,10 +73,10 @@
       animation: pulse 1.5s infinite;
     }
 
-    /* تصغير الكيكة تلقائياً في الشاشات الصغيرة */
     .cake-wrapper {
       transform: scale(clamp(0.75, 22vw / 100, 1.1));
       margin: 15px 0;
+      pointer-events: none;
     }
 
     .cake { position: relative; width: 220px; height: 140px; margin: 0 auto; }
@@ -90,9 +89,10 @@
     .flame { width: 14px; height: 22px; background: radial-gradient(circle, #fff 20%, #ffbe0b 60%, #fb5607 100%); border-radius: 50% 50% 20% 20%; position: absolute; top: -24px; left: -1px; box-shadow: 0 0 15px #ffbe0b; animation: flicker 0.3s infinite alternate; transition: 0.5s; }
     .flame.out { opacity: 0; transform: scale(0); }
 
-       #blow-btn {
+    #blow-btn {
       position: relative;
-      z-index: 50;
+      z-index: 999;
+      pointer-events: auto;
       margin-top: 35px;
       padding: clamp(12px, 3vw, 15px) clamp(30px, 8vw, 45px);
       font-size: clamp(1.1rem, 4vw, 1.4rem);
@@ -106,14 +106,13 @@
       box-shadow: 0 0 25px rgba(255,0,85,0.6);
     }
 
-    /* صندوق الأمنية متجاوب مع الجوال */
     #wish-modal {
       display: none;
       position: fixed;
       top: 0; left: 0;
       width: 100%; height: 100%;
       background: rgba(0,0,0,0.85);
-      z-index: 10;
+      z-index: 1000;
       justify-content: center;
       align-items: center;
       padding: 20px;
@@ -135,8 +134,6 @@
     .speech-bubble { background: #ff4d6d; color: #fff; padding: 8px 16px; border-radius: 15px; font-weight: 800; font-size: clamp(1rem, 4vw, 1.2rem); margin: 8px 0 15px; display: inline-block; }
     #wish-input { width: 100%; height: 90px; background: #12090c; border: 1px solid #ff8fa3; border-radius: 12px; color: #fff; padding: 12px; font-family: 'Cairo', sans-serif; font-size: 1rem; resize: none; margin-bottom: 15px; }
     #save-wish-btn { background: #ffbe0b; color: #1a0b12; border: none; padding: 10px 25px; border-radius: 25px; font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 1rem; cursor: pointer; width: 100%; }
-
-    #test-btn { position: fixed; bottom: 15px; left: 15px; background: #ff4d6d; color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-family: 'Cairo', sans-serif; font-size: 0.85rem; font-weight: bold; cursor: pointer; z-index: 20; }
 
     @keyframes flicker { 0% { transform: scale(1) rotate(-2deg); } 100% { transform: scale(1.1) rotate(2deg); } }
     @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
@@ -170,7 +167,7 @@
         <div class="plate"></div>
       </div>
     </div>
-    <button id="blow-btn">انفخ الشموع 🌬️🕯️</button>
+    <button id="blow-btn" onclick="blowCandles()">انفخ الشموع 🌬️🕯️</button>
   </div>
 
   <div id="wish-modal">
@@ -178,7 +175,7 @@
       <img src="hutao.png" onerror="this.src='https://nocookie.net'" alt="Hu Tao" class="hutao-img"><br>
       <div class="speech-bubble">اكتب أمنيتك! 🔥👻</div>
       <textarea id="wish-input" placeholder="اكتب أمنيتك لهذه السنة هنا..."></textarea>
-      <button id="save-wish-btn">أطلق الأمنية للسماء ✨</button>
+      <button id="save-wish-btn" onclick="sendWish()">أطلق الأمنية للسماء ✨</button>
     </div>
   </div>
 
