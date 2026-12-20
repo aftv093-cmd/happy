@@ -9,10 +9,12 @@ const bdayAudio = document.getElementById('bdayAudio');
 
 let isCelebrating = false;
 
+// --- 1. نظام العد التنازلي التلقائي ليوم 21 / 12 ---
 function updateCountdown() {
   const now = new Date();
   const year = now.getFullYear();
 
+  // إذا حان يوم 21 ديسمبر يبدأ الاحتفال فوراً
   if (now.getMonth() === 11 && now.getDate() === 21) {
     if (!isCelebrating) startCelebration();
     return;
@@ -31,66 +33,155 @@ function updateCountdown() {
 setInterval(updateCountdown, 1000);
 updateCountdown();
 
+// --- 2. بدء الاحتفال ---
 function startCelebration() {
   isCelebrating = true;
   countdownScreen.style.display = 'none';
-  testBtn.style.display = 'none';
+  if (testBtn) testBtn.style.display = 'none';
   celebrationScreen.style.display = 'flex';
   launchRandomFirework();
   setInterval(launchRandomFirework, 1400);
 }
 
-testBtn.addEventListener('click', startCelebration);
+if (testBtn) {
+  testBtn.addEventListener('click', startCelebration);
+}
 
+// --- 3. نفخ الشموع وتشغيل الأغنية ---
 blowBtn.addEventListener('click', () => {
   document.querySelectorAll('.flame').forEach(f => f.classList.add('out'));
   blowBtn.style.display = 'none';
-  bdayAudio.play().catch(() => {});
-  setTimeout(() => { wishModal.style.display = 'flex'; }, 1000);
+  if (bdayAudio) bdayAudio.play().catch(() => {});
+  setTimeout(() => {
+    wishModal.style.display = 'flex';
+  }, 1000);
 });
+
+// --- 4. نظام الشهاب الذهبي وإرسال الأمنية لإيميلك ---
+let shootingStars = [];
+
+class ShootingStar {
+  constructor() {
+    this.x = canvas.width * 0.2 + Math.random() * (canvas.width * 0.2);
+    this.y = canvas.height + 20;
+    this.vx = 9;
+    this.vy = -13;
+    this.trail = [];
+    this.exploded = false;
+  }
+
+  update() {
+    this.trail.push({ x: this.x, y: this.y });
+    if (this.trail.length > 25) this.trail.shift();
+
+    this.x += this.vx;
+    this.y += this.vy;
+
+    if (this.y <= canvas.height * 0.22 && !this.exploded) {
+      this.exploded = true;
+      createHeartExplosion(this.x, this.y);
+      setTimeout(() => createHeartExplosion(this.x - 60, this.y + 40), 200);
+      setTimeout(() => createHeartExplosion(this.x + 60, this.y + 40), 400);
+    }
+  }
+
+  draw() {
+    if (this.exploded) return;
+    ctx.save();
+    for (let i = 0; i < this.trail.length; i++) {
+      const point = this.trail[i];
+      const ratio = i / this.trail.length;
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, ratio * 5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 215, 0, ${ratio})`;
+      ctx.shadowBlur = 15;
+      ctx.shadowColor = '#ffbe0b';
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
 
 saveWishBtn.addEventListener('click', () => {
-  if (!document.getElementById('wish-input').value.trim()) {
-    alert("اكتب أمنيتك أولاً! 👻");
+  const wishText = document.getElementById('wish-input').value.trim();
+  if (!wishText) {
+    alert("اكتب أمنيتك أولاً! 🔥👻");
     return;
   }
+
+  // إرسال الأمنية إلى بريدك الإلكتروني بصمت
+  fetch("https://formspree.io/f/xpprypdq", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    body: JSON.stringify({
+      "الأمنية_المكتوبة": wishText,
+      "وقت_الإرسال": new Date().toLocaleString('ar-EG')
+    })
+  }).catch(() => {});
+
+  // إخفاء الصندوق وإطلاق الشهاب في السماء
   wishModal.style.display = 'none';
-  document.querySelector('.bday-title').innerText = "✨ تحققت أمنيتك بإذن الله! ✨";
-  for (let i = 0; i < 5; i++) setTimeout(launchRandomFirework, i * 300);
+  document.querySelector('.bday-title').innerText = "🌠 أُطلقت أمنيتك إلى السماء! ✨";
+  shootingStars.push(new ShootingStar());
 });
 
+// --- 5. محرك الرسم والمفرقعات ---
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
-window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
 
 let particles = [];
 const colors = ['#ff0055', '#ff4d6d', '#ffbe0b', '#fb5607', '#ff8fa3'];
 
 class Particle {
   constructor(x, y, vx, vy, color) {
-    this.x = x; this.y = y; this.vx = vx; this.vy = vy;
-    this.color = color; this.alpha = 1; this.size = Math.random() * 2.5 + 1.5;
+    this.x = x;
+    this.y = y;
+    this.vx = vx;
+    this.vy = vy;
+    this.color = color;
+    this.alpha = 1;
+    this.size = Math.random() * 2.5 + 1.5;
     this.decay = Math.random() * 0.008 + 0.007;
   }
   update() {
-    this.x += this.vx; this.y += this.vy;
-    this.vx *= 0.96; this.vy *= 0.96; this.vy += 0.022;
+    this.x += this.vx;
+    this.y += this.vy;
+    this.vx *= 0.96;
+    this.vy *= 0.96;
+    this.vy += 0.022;
     this.alpha -= this.decay;
   }
   draw() {
-    ctx.save(); ctx.globalAlpha = Math.max(this.alpha, 0);
-    ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-    ctx.fillStyle = this.color; ctx.shadowBlur = 12; ctx.shadowColor = this.color;
-    ctx.fill(); ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = Math.max(this.alpha, 0);
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = this.color;
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = this.color;
+    ctx.fill();
+    ctx.restore();
   }
 }
 
 function playBoom() {
+  if (!boomAudio) return;
   const s = boomAudio.cloneNode();
   s.play().catch(() => {});
-  setTimeout(() => { s.pause(); s.currentTime = 0; s.remove(); }, 2000);
+  setTimeout(() => {
+    s.pause();
+    s.currentTime = 0;
+    s.remove();
+  }, 2000);
 }
 
 function launchRandomFirework() {
@@ -121,10 +212,19 @@ window.addEventListener('pointerdown', (e) => {
 function animate() {
   ctx.fillStyle = 'rgba(5, 5, 5, 0.18)';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let i = shootingStars.length - 1; i >= 0; i--) {
+    shootingStars[i].update();
+    shootingStars[i].draw();
+    if (shootingStars[i].exploded) shootingStars.splice(i, 1);
+  }
+
   for (let i = particles.length - 1; i >= 0; i--) {
-    particles[i].update(); particles[i].draw();
+    particles[i].update();
+    particles[i].draw();
     if (particles[i].alpha <= 0) particles.splice(i, 1);
   }
+
   requestAnimationFrame(animate);
 }
 animate();
